@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Põlemisprotsessi kalkulaator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .input-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .input-group label {
+            font-weight: bold;
+            margin-right: 10px;
+            width: 150px;
+            flex-shrink: 0;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .result-card {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 5px solid #3498db;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .result-card:hover {
+            background-color: #e0e6e8;
+        }
+        .result-card h3 { margin-top: 0; color: #2980b9; }
+        .result-card p { margin: 5px 0; }
+        .result-card .value { font-weight: bold; font-size: 1.2em; }
+        .unit { font-size: 0.9em; color: #7f8c8d; }
+        #composition_sum {
+            font-weight: bold;
+            padding: 5px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .formula {
+            display: none;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🔥 Põhu põlemisprotsessi kalkulaator Tauri Talve 230497</h1>
+        
+        <h2>1. Kütuse tarbimisaine koostis (%)</h2>
+        <div class="input-section">
+            <div>
+                <div class="input-group"><label for="W">Niiskus (W)</label><input type="number" id="W" value="18" oninput="calculate()"></div>
+                <div class="input-group"><label for="C">Süsinik (C)</label><input type="number" id="C" value="36.96" oninput="calculate()"></div>
+                <div class="input-group"><label for="H">Vesinik (H)</label><input type="number" id="H" value="4.62" oninput="calculate()"></div>
+                <div class="input-group"><label for="S">Väävel (S)</label><input type="number" id="S" value="0.154" oninput="calculate()"></div>
+            </div>
+            <div>
+                <div class="input-group"><label for="N">Lämmastik (N)</label><input type="number" id="N" value="0.77" oninput="calculate()"></div>
+                <div class="input-group"><label for="O">Hapnik (O)</label><input type="number" id="O" value="34.496" oninput="calculate()"></div>
+                <div class="input-group"><label for="A">Tuhk (A)</label><input type="number" id="A" value="5" oninput="calculate()"></div>
+            </div>
+        </div>
+        <div>
+            <strong>Kontrollsumma:</strong>
+            <span id="composition_sum">100 %</span>
+        </div>
+
+        <h2>2. Protsessi parameetrid</h2>
+        <div class="input-section">
+            <div><div class="input-group"><label for="alpha">Liigõhutegur (α)</label><input type="number" id="alpha" value="1.6" step="0.1" oninput="calculate()"></div></div>
+            <div>
+                 <div class="input-group"><label for="t_air">Välisõhu temp. (t<sub>õ</sub>)</label><input type="number" id="t_air" value="22" oninput="calculate()"></div>
+                <div class="input-group"><label for="t_gas">Suitsugaasi temp. (t''<sub>g</sub>)</label><input type="number" id="t_gas" value="300" oninput="calculate()"></div>
+            </div>
+        </div>
+        
+        <h2>3. Gaasikomponentide konstandid (J/kgK)</h2>
+         <div class="input-section">
+            <div>
+                <div class="input-group"><label for="r_co2">R<sub>CO₂</sub></label><input type="number" id="r_co2" value="188.9" oninput="calculate()"></div>
+                <div class="input-group"><label for="r_so2">R<sub>SO₂</sub></label><input type="number" id="r_so2" value="129.8" oninput="calculate()"></div>
+                <div class="input-group"><label for="r_n2">R<sub>N₂</sub></label><input type="number" id="r_n2" value="296.8" oninput="calculate()"></div>
+            </div>
+            <div>
+                <div class="input-group"><label for="r_h2o">R<sub>H₂O</sub></label><input type="number" id="r_h2o" value="461.5" oninput="calculate()"></div>
+                <div class="input-group"><label for="r_o2">R<sub>O₂</sub></label><input type="number" id="r_o2" value="259.8" oninput="calculate()"></div>
+            </div>
+        </div>
+
+        <h2>📊 Tulemused (Kliki tulemusel, et näha valemit)</h2>
+        <div class="results-grid">
+            <div class="result-card" onclick="toggleFormula(this)">
+                <h3>Kütteväärtus</h3>
+                <p>Q<sub>ta</sub>: <span class="value" id="qta_mj_kg">0</span> <span class="unit">MJ/kg</span></p>
+                <div class="formula" id="qta_formula"></div>
+            </div>
+            <div class="result-card" onclick="toggleFormula(this)">
+                <h3>Õhukulu</h3>
+                <p>Teoreetiline (L<sub>o</sub>): <span class="value" id="lo">0</span> <span class="unit">nm³/kg</span></p>
+                <p>Tegelik (V<sub>t</sub>): <span class="value" id="vt">0</span> <span class="unit">nm³/kg</span></p>
+                <div class="formula" id="air_formula"></div>
+            </div>
+            <div class="result-card" onclick="toggleFormula(this)">
+                <h3>Suitsugaaside kogus</h3>
+                 <p><strong>Kogus kokku: <span class="value" id="v_total">0</span> <span class="unit">nm³/kg</span></strong></p>
+                 <div class="formula" id="gas_formula"></div>
+            </div>
+            <div class="result-card" onclick="toggleFormula(this)">
+                <h3>Suitsugaaside omadused</h3>
+                <p>Erisoojus cₚ: <span class="value" id="cp">0</span> <span class="unit">kJ/nm³/K</span></p>
+                <p>Gaasikonstant R: <span class="value" id="r">0</span> <span class="unit">J/kg/K</span></p>
+                <div class="formula" id="props_formula"></div>
+            </div>
+             <div class="result-card" onclick="toggleFormula(this)">
+                <h3>Soojuskadu suitsugaasidega</h3>
+                <p><strong>Soojuskadu Q<sub>sg</sub>: <span class="value" id="qsg">0</span> <span class="unit">kJ/kg</span></strong></p>
+                <div class="formula" id="loss_formula"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleFormula(card) {
+            const formulaDiv = card.querySelector('.formula');
+            if (formulaDiv.style.display === 'block') {
+                formulaDiv.style.display = 'none';
+            } else {
+                formulaDiv.style.display = 'block';
+            }
+        }
+
+        function calculate() {
+            // === 1. LOE SISENDVÄÄRTUSED ===
+            const W = parseFloat(document.getElementById('W').value) || 0;
+            const C = parseFloat(document.getElementById('C').value) || 0;
+            const H = parseFloat(document.getElementById('H').value) || 0;
+            const S = parseFloat(document.getElementById('S').value) || 0;
+            const N = parseFloat(document.getElementById('N').value) || 0;
+            const O = parseFloat(document.getElementById('O').value) || 0;
+            const A = parseFloat(document.getElementById('A').value) || 0;
+
+            const totalComposition = W + C + H + S + N + O + A;
+            const sumElement = document.getElementById('composition_sum');
+            sumElement.textContent = totalComposition.toFixed(2) + ' %';
+            sumElement.style.color = Math.abs(totalComposition - 100) < 0.01 ? 'green' : 'red';
+            
+            const alpha = parseFloat(document.getElementById('alpha').value) || 0;
+            const t_air = parseFloat(document.getElementById('t_air').value) || 0;
+            const t_gas = parseFloat(document.getElementById('t_gas').value) || 0;
+
+            const r_co2 = parseFloat(document.getElementById('r_co2').value) || 0;
+            const r_so2 = parseFloat(document.getElementById('r_so2').value) || 0;
+            const r_n2 = parseFloat(document.getElementById('r_n2').value) || 0;
+            const r_h2o = parseFloat(document.getElementById('r_h2o').value) || 0;
+            const r_o2 = parseFloat(document.getElementById('r_o2').value) || 0;
+            
+            // === 2. PÕHIARVUTUSED ===
+            const qta_kj_kg = 339 * C + 1030 * H - 109 * (O - S) - 25 * W;
+            const qta_mj_kg = qta_kj_kg / 1000;
+            const v_o2_theo = (1.866 * C + 5.56 * H + 0.7 * S - 0.7 * O) / 100;
+            const lo = v_o2_theo > 0 ? v_o2_theo / 0.21 : 0;
+            const vt = lo * alpha;
+
+            // === 3. SUITSUGAASIDE KOGUSED ===
+            const v_co2 = C > 0 ? (1.866 * C) / 100 : 0;
+            const v_n2 = (0.79 * vt) + (N > 0 ? (0.8 * N) / 100 : 0);
+            const v_h2o = (W > 0 ? (1.24 * W) / 100 : 0) + (H > 0 ? (11.2 * H) / 100 : 0);
+            const v_o2_rem = alpha > 1 ? (alpha - 1) * v_o2_theo : 0;
+            const v_total = v_co2 + v_n2 + v_h2o + v_o2_rem; // SO2 on eemaldatud, kuna tavaliselt jäetakse see lihtsustuse mõttes välja
+
+            // === 4. SUITSUGAASIDE OMADUSED ===
+            const cp_co2 = 1.89, cp_n2 = 1.30, cp_h2o = 1.55, cp_o2 = 1.35;
+            const cp_mix_numerator = v_co2*cp_co2 + v_n2*cp_n2 + v_h2o*cp_h2o + v_o2_rem*cp_o2;
+            const cp_mix = v_total > 0 ? cp_mix_numerator / v_total : 0;
+            
+            const y_co2 = v_total > 0 ? v_co2/v_total : 0;
+            const y_n2 = v_total > 0 ? v_n2/v_total : 0;
+            const y_h2o = v_total > 0 ? v_h2o/v_total : 0;
+            const y_o2 = v_total > 0 ? v_o2_rem/v_total : 0;
+            
+            const r_mix = y_co2*r_co2 + y_n2*r_n2 + y_h2o*r_h2o + y_o2*r_o2;
+
+            // === 5. SOOJUSKADU ===
+            const delta_t = t_gas - t_air;
+            const qsg = v_total * cp_mix * delta_t;
+
+            // === 6. KUVAME TULEMUSED ===
+            document.getElementById('qta_mj_kg').textContent = qta_mj_kg.toFixed(3);
+            document.getElementById('lo').textContent = lo.toFixed(3);
+            document.getElementById('vt').textContent = vt.toFixed(3);
+            document.getElementById('v_total').textContent = v_total.toFixed(3);
+            document.getElementById('cp').textContent = cp_mix.toFixed(3);
+            document.getElementById('r').textContent = r_mix.toFixed(3);
+            document.getElementById('qsg').textContent = qsg.toFixed(2);
+            
+            // === 7. UUENDAME VALEMITE TEKSTI ===
+            document.getElementById('qta_formula').innerHTML = `Qta = (339*C + 1030*H - 109*(O-S) - 25*W) / 1000<br>Qta = (339*${C} + 1030*${H} - 109*(${O}-${S}) - 25*${W}) / 1000 = <b>${qta_mj_kg.toFixed(3)} MJ/kg</b>`;
+            
+            document.getElementById('air_formula').innerHTML = `V<sub>O2</sub> = (1.866*${C} + 5.56*${H} + 0.7*${S} - 0.7*${O})/100 = ${v_o2_theo.toFixed(3)}<br>L<sub>o</sub> = V<sub>O2</sub> / 0.21 = <b>${lo.toFixed(3)} nm³/kg</b><br>V<sub>t</sub> = L<sub>o</sub> * α = ${lo.toFixed(3)} * ${alpha} = <b>${vt.toFixed(3)} nm³/kg</b>`;
+
+            document.getElementById('gas_formula').innerHTML = `V<sub>CO2</sub> = 1.866*${C}/100 = ${v_co2.toFixed(3)}<br>V<sub>N2</sub> = 0.79*V<sub>t</sub> + 0.8*${N}/100 = ${v_n2.toFixed(3)}<br>V<sub>H2O</sub> = 1.24*${W}/100 + 11.2*${H}/100 = ${v_h2o.toFixed(3)}<br>V<sub>O2jääk</sub> = (α-1)*V<sub>O2</sub> = ${v_o2_rem.toFixed(3)}<br><b>Σ = ${v_total.toFixed(3)} nm³/kg</b>`;
+
+            document.getElementById('props_formula').innerHTML = `cₚ = Σ(Vᵢ*cₚᵢ)/V<sub>kokku</sub> = ${cp_mix.toFixed(3)} kJ/nm³/K<br>R = Σ(yᵢ*Rᵢ) = <b>${r_mix.toFixed(3)} J/kgK</b>`;
+            
+            document.getElementById('loss_formula').innerHTML = `Q<sub>sg</sub> = V<sub>kokku</sub> * cₚ * (t''<sub>g</sub> - t<sub>õ</sub>)<br>Q<sub>sg</sub> = ${v_total.toFixed(3)} * ${cp_mix.toFixed(3)} * (${t_gas} - ${t_air}) = <b>${qsg.toFixed(2)} kJ/kg</b>`;
+        }
+
+        window.onload = calculate;
+    </script>
+
+</body>
+</html>
